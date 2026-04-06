@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Scratch Master Platform</title>
+
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI';}
+body {background: linear-gradient(135deg,#4facfe,#00f2fe);}
+
+/* NAV */
+nav {background: rgba(0,0,0,0.2);padding:10px;text-align:center;}
+nav button {
+  margin:5px;padding:10px;border:none;border-radius:10px;
+  background:white;cursor:pointer;font-weight:bold;
+}
+
+/* SECTIONS */
+section {display:none;padding:20px;text-align:center;}
+.active {display:block;}
+
+/* CARD */
+.card {
+  backdrop-filter: blur(15px);
+  background: rgba(255,255,255,0.2);
+  padding:20px;margin:15px auto;
+  border-radius:15px;width:350px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+}
+
+/* INPUT */
+input {
+  width:100%;padding:10px;margin:8px 0;
+  border-radius:10px;border:none;
+}
+
+/* BUTTON */
+.mainBtn {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:#007BFF;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* QUIZ */
+#answers {margin-bottom:20px;}
+#answers button {margin-bottom:8px;}
+#quiz .mainBtn {margin-top:15px;}
+
+.answerBtn {transition:0.3s;}
+
+/* PROJECT */
+.project {
+  background:white;padding:10px;margin-top:10px;
+  border-radius:10px;text-align:left;
+}
+
+.deleteBtn {
+  background:red;color:white;border:none;
+  padding:5px;border-radius:8px;margin-top:5px;
+}
+
+/* CERTIFICATE */
+#certBox {
+  display:none;background:white;padding:20px;
+  border:5px solid gold;margin-top:15px;
+}
+
+/* CONTACT */
+.contactBtn {
+  display:block;
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#28a745;
+  color:white;
+  cursor:pointer;
+}
+
+iframe {width:100%;height:200px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('tutorials')">Tutorials</button>
+<button onclick="show('quiz')">Quiz</button>
+<button onclick="show('certificate')">Certificate</button>
+<button onclick="show('projects')">Projects</button>
+<button onclick="show('contact')">Contact</button>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+<div class="card">
+<h1>🎮 Scratch Master</h1>
+<p>Learn • Create • Become Pro</p>
+</div>
+</section>
+
+<!-- TUTORIALS -->
+<section id="tutorials">
+<div class="card">
+<h2>📚 Tutorials</h2>
+<iframe src="https://www.youtube.com/embed/jXUZaf5D12g"></iframe>
+<br><br>
+<iframe src="https://www.youtube.com/embed/1jHvXakt1qw"></iframe>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+<div class="card">
+<h2>🧠 Quiz</h2>
+
+<p id="question"></p>
+<div id="answers"></div>
+<p id="score"></p>
+
+<button class="mainBtn" onclick="nextQuestion()">Next</button>
+<button class="mainBtn" onclick="restartQuiz()">Restart</button>
+
+</div>
+</section>
+
+<!-- CERTIFICATE -->
+<section id="certificate">
+<div class="card">
+<h2>📜 Certificate</h2>
+
+<input id="certName" placeholder="Enter your name">
+<button class="mainBtn" onclick="makeCert()">Generate</button>
+
+<div id="certBox">
+<h1>🏆 CERTIFICATE</h1>
+<p>This is awarded to</p>
+<h2 id="showName"></h2>
+<p>For completing Scratch Course</p>
+<p><b>Instructor: Jamil Bakri</b></p>
+</div>
+
+</div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+<div class="card">
+<h2>➕ Upload Project</h2>
+
+<input id="name" placeholder="Your name">
+<input id="link" placeholder="Project link">
+<button class="mainBtn" onclick="addProject()">Upload</button>
+
+<h2>🌍 Projects</h2>
+<div id="list"></div>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<div class="card">
+<h2>📞 Contact</h2>
+
+<p>📱 Phone: +35794020504</p>
+<p>📧 Email: jamilbakri.2015@gmail.com</p>
+
+<button class="contactBtn" onclick="callMe()">Call</button>
+<button class="contactBtn" onclick="emailMe()">Email</button>
+<button class="contactBtn" onclick="whatsappMe()">WhatsApp</button>
+
+</div>
+</section>
+
+<script>
+
+// NAV
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// QUIZ
+let quiz = [
+  {q:"What does green flag do?",a:["Start project","Delete","Save"],correct:0},
+  {q:"What is Scratch?",a:["Coding","Game","Music"],correct:0},
+  {q:"Motion blocks color?",a:["Blue","Red","Green"],correct:0},
+  {q:"Which moves sprite?",a:["Move 10 steps","Say Hello","Wait"],correct:0}
+];
+
+let current=0, score=0, answered=false;
+
+function loadQuestion(){
+  answered=false;
+  let q=quiz[current];
+  document.getElementById("question").innerText=q.q;
+
+  let html="";
+  q.a.forEach((ans,i)=>{
+    html+=`<button class="mainBtn answerBtn" onclick="answerQuiz(${i},this)">${ans}</button>`;
+  });
+
+  document.getElementById("answers").innerHTML=html;
+}
+
+function answerQuiz(i,btn){
+  if(answered) return;
+  answered=true;
+
+  let correct=quiz[current].correct;
+  let buttons=document.querySelectorAll(".answerBtn");
+
+  buttons.forEach((b,index)=>{
+    b.style.background=(index===correct)?"green":"red";
+    b.disabled=true;
+  });
+
+  if(i===correct) score++;
+}
+
+function nextQuestion(){
+  if(!answered){alert("Select an answer!");return;}
+  current++;
+
+  if(current>=quiz.length){
+    document.getElementById("question").innerText="🎉 Finished!";
+    document.getElementById("answers").innerHTML="";
+    document.getElementById("score").innerText=`Score: ${score}/${quiz.length}`;
+    return;
+  }
+  loadQuestion();
+}
+
+function restartQuiz(){
+  current=0;score=0;
+  document.getElementById("score").innerText="";
+  loadQuestion();
+}
+
+loadQuestion();
+
+// CERTIFICATE
+function makeCert(){
+  let name=document.getElementById("certName").value;
+  if(name===""){alert("Enter name");return;}
+  document.getElementById("showName").innerText=name;
+  document.getElementById("certBox").style.display="block";
+}
+
+// PROJECTS
+let projects=JSON.parse(localStorage.getItem("projects"))||[];
+
+function showProjects(){
+  let html="";
+  projects.forEach((p,i)=>{
+    html+=`
+    <div class="project">
+      <h3>${p.name}</h3>
+      <a href="${p.link}" target="_blank">🎮 Open</a>
+
+      <p>❤️ ${p.likes||0}</p>
+      <button onclick="likeProject(${i})">Like</button>
+
+      <input id="c${i}" placeholder="Comment">
+      <button onclick="addComment(${i})">Send</button>
+
+      ${(p.comments||[]).map(c=>`<p>💬 ${c}</p>`).join("")}
+
+      <button class="deleteBtn" onclick="deleteProject(${i})">🗑 Delete</button>
+    </div>`;
+  });
+  document.getElementById("list").innerHTML=html;
+}
+
+function addProject(){
+  let name=document.getElementById("name").value;
+  let link=document.getElementById("link").value;
+
+  if(name===""||link===""){alert("Fill all");return;}
+
+  projects.push({name,link,likes:0,comments:[]});
+  localStorage.setItem("projects",JSON.stringify(projects));
+  showProjects();
+}
+
+function likeProject(i){
+  projects[i].likes++;
+  localStorage.setItem("projects",JSON.stringify(projects));
+  showProjects();
+}
+
+function addComment(i){
+  let input=document.getElementById("c"+i);
+  if(input.value==="") return;
+
+  projects[i].comments.push(input.value);
+  localStorage.setItem("projects",JSON.stringify(projects));
+  input.value="";
+  showProjects();
+}
+
+function deleteProject(i){
+  if(confirm("Delete project?")){
+    projects.splice(i,1);
+    localStorage.setItem("projects",JSON.stringify(projects));
+    showProjects();
+  }
+}
+
+showProjects();
+
+// CONTACT
+function callMe(){location.href="tel:+35794020504";}
+function emailMe(){location.href="mailto:jamilbakri.2015@gmail.com";}
+function whatsappMe(){window.open("https://wa.me/35794020504");}
+
+</script>
+
+</body>
+</html>
